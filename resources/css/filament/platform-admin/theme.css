@@ -1,0 +1,279 @@
+/* Custom Font Import - Must be first */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@config '../../../../tailwind.config.js';
+@source '../../../../vendor/bezhansalleh/filament-language-switch/resources/views*.blade.php';
+
+/* Root Variables */
+:root {
+    --sidebar-width: 16rem;
+}
+
+/* Global Styles */
+body {
+    @apply antialiased;
+}
+
+/* Custom Widget Enhancements */
+.fi-wi-stats-overview-stat {
+    @apply transition-all duration-300 hover:scale-105 hover:shadow-xl;
+}
+
+.fi-wi-stats-overview-stat-card {
+    @apply overflow-hidden;
+}
+
+/* Custom Chart Styles */
+.fi-wi-chart {
+    @apply rounded-xl shadow-lg border border-gray-200 dark:border-gray-700;
+}
+
+/* Enhanced Cards */
+.fi-section {
+    @apply rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300;
+}
+
+/* Custom Gradient Backgrounds */
+.gradient-bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.gradient-bg-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.gradient-bg-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.gradient-bg-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.gradient-bg-info {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+/* Widget Header Styling */
+.fi-wi-heading {
+    @apply text-lg font-bold tracking-tight;
+}
+
+/* Table Enhancements */
+.fi-ta-table {
+    @apply rounded-lg overflow-hidden;
+}
+
+.fi-ta-row {
+    @apply transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-800/50;
+}
+
+/* Badge Enhancements */
+.fi-badge {
+    @apply font-semibold tracking-wide;
+}
+
+/* Button Enhancements */
+.fi-btn {
+    @apply transition-all duration-200 hover:scale-105 active:scale-95;
+}
+
+.fi-btn-primary {
+    @apply shadow-lg hover:shadow-xl;
+}
+
+/* Stat Cards Custom Styling */
+.fi-wi-stats-overview {
+    @apply gap-4;
+}
+
+/* Custom Dashboard Grid */
+.fi-wi {
+    @apply rounded-xl;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    @apply bg-gray-100 dark:bg-gray-800 rounded-full;
+}
+
+::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 dark:bg-gray-600 rounded-full hover:bg-gray-400 dark:hover:bg-gray-500;
+}
+
+/* Loading State */
+.fi-wi-loading {
+    @apply animate-pulse;
+}
+
+/* Enhanced Navigation */
+.fi-sidebar-nav-item {
+    @apply transition-all duration-200;
+}
+
+.fi-sidebar-nav-item:hover {
+    @apply translate-x-1;
+}
+
+/* Panel Header */
+.fi-topbar {
+    @apply shadow-md backdrop-blur-sm bg-white/80 dark:bg-gray-900/80;
+}
+
+/* Custom Animations */
+@keyframes slideInUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.slide-in-up {
+    animation: slideInUp 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.6s ease-out;
+}
+
+/* Widget Grid Improvements */
+.fi-wi-grid {
+    @apply gap-6;
+}
+
+/* Chart Container */
+canvas {
+    @apply rounded-lg;
+}
+
+/* Enhanced Form Fields */
+.fi-input {
+    @apply transition-all duration-200 focus:ring-2 focus:ring-blue-500;
+}
+
+/* Table Pagination */
+.fi-ta-pagination {
+    @apply bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4;
+}
+
+/* Enhanced Modal */
+.fi-modal-window {
+    @apply rounded-2xl shadow-2xl;
+}
+
+/* Notification Styling */
+.fi-notification {
+    @apply rounded-xl shadow-2xl backdrop-blur-md;
+}
+
+/* Custom Color Classes */
+.text-gradient {
+    @apply bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent;
+}
+
+.bg-glass {
+    @apply bg-white/70 dark:bg-gray-900/70 backdrop-blur-md;
+}
+
+/* Dashboard Specific */
+.fi-page-dashboard {
+    @apply space-y-6;
+}
+
+/* Enhanced Tooltips */
+[data-tooltip] {
+    @apply relative cursor-help;
+}
+
+/* Icon Enhancements */
+.fi-icon {
+    @apply transition-transform duration-200 hover:scale-110;
+}
+
+/* Action Button Group */
+.fi-ta-actions {
+    @apply space-x-2;
+}
+
+/* Custom Widget Borders */
+.widget-border-primary {
+    @apply border-l-4 border-blue-500;
+}
+
+.widget-border-success {
+    @apply border-l-4 border-green-500;
+}
+
+.widget-border-warning {
+    @apply border-l-4 border-amber-500;
+}
+
+.widget-border-danger {
+    @apply border-l-4 border-red-500;
+}
+
+/* Responsive Improvements */
+@media (max-width: 640px) {
+    .fi-wi {
+        @apply mx-2;
+    }
+
+    .fi-topbar {
+        @apply px-4;
+    }
+}
+
+/* Print Styles */
+@media print {
+
+    .fi-sidebar,
+    .fi-topbar,
+    .fi-footer {
+        @apply hidden;
+    }
+}
+
+/* Dark Mode Enhancements */
+.dark .fi-section {
+    @apply bg-gray-800/50 backdrop-blur-sm;
+}
+
+.dark .fi-wi-chart {
+    @apply bg-gray-800/30;
+}
+
+/* Focus Visible */
+*:focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue-500;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
