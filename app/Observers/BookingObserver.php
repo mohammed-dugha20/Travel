@@ -2,9 +2,14 @@
 
 namespace App\Observers;
 
+use App\Mail\BookingStatusChangedMail;
+use App\Mail\NewBookingReceivedMail;
+use App\Mail\PaymentReceivedMail;
+use App\Mail\PaymentVerifiedMail;
 use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Mail;
 
 class BookingObserver
 {
@@ -14,6 +19,8 @@ class BookingObserver
      * 1. Booking office profit
      * 2. Platform admin profit
      * 3. Service office profit
+     * 
+     * Also send email notifications.
      */
     public function created(Booking $booking): void
     {
@@ -67,5 +74,65 @@ class BookingObserver
             'is_paid' => false,
             'notes' => "Service office revenue (remaining after commissions)",
         ]);
+
+        // Send email notification to service office about new booking
+        if ($serviceOffice && $serviceOffice->user && $serviceOffice->user->email) {
+            Mail::to($serviceOffice->user->email)
+                ->queue(new NewBookingReceivedMail($booking));
+        }
+
+        // Send payment received confirmation to customer
+        $primaryCustomer = $booking->primaryCustomer();
+        if ($primaryCustomer && $primaryCustomer->email) {
+            Mail::to($primaryCustomer->email)
+                ->queue(new PaymentReceivedMail($booking));
+        }
+    }
+
+    /**
+     * Handle the Booking "updated" event.
+     * Send email notifications when payment is verified or status changes.
+     */
+    public function updated(Booking $booking): void
+    {
+        // Check if payment was just verified
+        if ($booking->isDirty('payment_verified_at') && $booking->payment_verified_at) {
+            // Send email to customer
+            $primaryCustomer = $booking->primaryCustomer();
+            if ($primaryCustomer && $primaryCustomer->email) {
+                Mail::to($primaryCustomer->email)
+                    ->queue(new PaymentVerifiedMail($booking, 'customer'));
+            }
+
+            // Send email to booking office
+            if ($booking->bookingOffice && $booking->bookingOffice->user && $booking->bookingOffice->user->email) {
+                Mail::to($booking->bookingOffice->user->email)
+                    ->queue(new PaymentVerifiedMail($booking, 'office'));
+            }
+        }
+
+        // Check if booking status changed
+        if ($booking->isDirty('status_id') && $booking->status_id) {
+            $oldStatusId = $booking->getOriginal('status_id');
+            $oldStatus = null;
+
+            if ($oldStatusId) {
+                $oldBookingStatus = \App\Models\BookingStatus::find($oldStatusId);
+                $oldStatus = $oldBookingStatus?->name;
+            }
+
+            // Send email to customer
+            $primaryCustomer = $booking->primaryCustomer();
+            if ($primaryCustomer && $primaryCustomer->email) {
+                Mail::to($primaryCustomer->email)
+                    ->queue(new BookingStatusChangedMail($booking, $oldStatus, 'customer'));
+            }
+
+            // Send email to booking office
+            if ($booking->bookingOffice && $booking->bookingOffice->user && $booking->bookingOffice->user->email) {
+                Mail::to($booking->bookingOffice->user->email)
+                    ->queue(new BookingStatusChangedMail($booking, $oldStatus, 'office'));
+            }
+        }
     }
 }

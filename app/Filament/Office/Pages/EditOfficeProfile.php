@@ -130,7 +130,7 @@ class EditOfficeProfile extends Page implements HasForms
                             ->label(__('Email Address'))
                             ->email()
                             ->required()
-                            ->unique('users', 'email', ignoreRecord: true)
+                            //->unique('users', 'email', ignoreRecord: true)
                             ->columnSpan(1),
 
                         TextInput::make('current_password')

@@ -62,7 +62,8 @@ class CustomerResource extends Resource
                 if ($office) {
                     $query->where('id', $office->id);
                 }
-            });
+            })
+            ->withCount('bookingSeats');
     }
 
     public static function form(Schema $schema): Schema
@@ -150,7 +151,7 @@ class CustomerResource extends Resource
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('bookingSeats_count')
+                TextColumn::make('booking_seats_count')
                     ->label(__('Bookings'))
                     ->counts('bookingSeats')
                     ->sortable(),

@@ -16,15 +16,21 @@ class OfficeRevenueChartWidget extends ChartWidget
 
     protected function getData(): array
     {
-        $officeId = auth()->user()->office?->id;
+        $office = auth()->user()?->office;
 
-        if (!$officeId) {
+        if (!$office) {
             return [
-                'datasets' => [],
+                'datasets' => [
+                    [
+                        'label' => 'Revenue',
+                        'data' => [],
+                    ],
+                ],
                 'labels' => [],
             ];
         }
 
+        $officeId = $office->id;
         $data = [];
         $labels = [];
 
@@ -32,11 +38,11 @@ class OfficeRevenueChartWidget extends ChartWidget
         for ($i = 29; $i >= 0; $i--) {
             $date = now()->subDays($i);
             $labels[] = $date->format('M d');
-            
+
             $revenue = Booking::where('booking_office_id', $officeId)
                 ->whereDate('created_at', $date)
-                ->sum('total_amount');
-            
+                ->sum('total_amount') ?? 0;
+
             $data[] = (float) $revenue;
         }
 
@@ -48,6 +54,7 @@ class OfficeRevenueChartWidget extends ChartWidget
                     'borderColor' => 'rgb(59, 130, 246)',
                     'backgroundColor' => 'rgba(59, 130, 246, 0.1)',
                     'fill' => true,
+                    'tension' => 0.3,
                 ],
             ],
             'labels' => $labels,

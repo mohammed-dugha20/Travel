@@ -201,7 +201,7 @@ class BookingController extends Controller
             $booking = Booking::create([
                 'trip_inventory_id' => $bookingData['trip_inventory_id'],
                 'booking_office_id' => $tripInventory->trip->office_id,
-                'booked_by_user_id' => auth()->id(), // Public booking, no user
+                'booked_by_user_id' => auth()->id(),
                 'status_id' => $pendingStatus->id,
                 'number_of_seats' => $bookingData['number_of_seats'],
                 'total_amount' => $bookingData['total_amount'],

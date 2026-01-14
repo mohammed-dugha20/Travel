@@ -117,101 +117,111 @@ class TripResource extends Resource
 
                 Section::make(__('Trip Inventory'))
                     ->schema([
-                        DateTimePicker::make('start_date')
-                            ->label(__('Start Date & Time'))
-                            ->required()
-                            ->native(false)
-                            ->displayFormat('Y-m-d H:i')
-                            ->seconds(false)
-                            ->columnSpan(1),
-
-                        DateTimePicker::make('end_date')
-                            ->label(__('End Date & Time'))
-                            ->required()
-                            ->native(false)
-                            ->displayFormat('Y-m-d H:i')
-                            ->seconds(false)
-                            ->after('start_date')
-                            ->columnSpan(1),
-
-                        Select::make('inventory_status')
-                            ->label(__('Status'))
-                            ->options([
-                                'draft' => __('Draft'),
-                                'published' => __('Published'),
-                                'canceled' => __('Canceled'),
-                            ])
-                            ->default('draft')
-                            ->required()
-                            ->columnSpanFull(),
-
-                        TextInput::make('total_seats')
-                            ->label(__('Total Seats'))
-                            ->required()
-                            ->numeric()
-                            ->minValue(1)
-                            ->helperText(__('Total number of seats available for this occurrence.'))
-                            ->live()
-                            ->afterStateUpdated(function (callable $get, callable $set, $state) {
-                                // Auto-set available_seats to total_seats when total_seats changes
-                                if ($state && !$get('available_seats')) {
-                                    $set('available_seats', $state);
-                                }
-                            })
-                            ->columnSpan(1),
-
-                        TextInput::make('available_seats')
-                            ->label(__('Available Seats'))
-                            ->required()
-                            ->numeric()
-                            ->minValue(0)
-                            ->helperText(__('Number of seats currently available.'))
-                            ->columnSpan(1),
-
-
-                    ])
-                    ->columns(2)
-                    ->collapsible()
-                    ->collapsed(false),
-
-                Section::make(__('Trip Prices'))
-                    ->schema([
-                        Repeater::make('prices')
+                        Repeater::make('inventories')
+                            ->relationship('inventories')
                             ->schema([
-                                Select::make('type')
-                                    ->label(__('Price Type'))
-                                    ->options([
-                                        'adult' => __('Adult'),
-                                        'child' => __('Child'),
-                                        'infant' => __('Infant'),
-                                        'senior' => __('Senior'),
-                                    ])
+                                DateTimePicker::make('start_date')
+                                    ->label(__('Start Date & Time'))
                                     ->required()
-                                    ->distinct()
+                                    ->native(false)
+                                    ->displayFormat('Y-m-d H:i')
+                                    ->seconds(false)
                                     ->columnSpan(1),
 
-                                TextInput::make('price')
-                                    ->label(__('Price'))
+                                DateTimePicker::make('end_date')
+                                    ->label(__('End Date & Time'))
+                                    ->required()
+                                    ->native(false)
+                                    ->displayFormat('Y-m-d H:i')
+                                    ->seconds(false)
+                                    ->after('start_date')
+                                    ->columnSpan(1),
+
+                                Select::make('status')
+                                    ->label(__('Status'))
+                                    ->options([
+                                        'draft' => __('Draft'),
+                                        'published' => __('Published'),
+                                        'canceled' => __('Canceled'),
+                                    ])
+                                    ->default('draft')
+                                    ->required()
+                                    ->columnSpanFull(),
+
+                                TextInput::make('total_seats')
+                                    ->label(__('Total Seats'))
+                                    ->required()
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->helperText(__('Total number of seats available for this occurrence.'))
+                                    ->live()
+                                    ->afterStateUpdated(function (callable $get, callable $set, $state) {
+                                        // Auto-set available_seats to total_seats when total_seats changes
+                                        if ($state && !$get('available_seats')) {
+                                            $set('available_seats', $state);
+                                        }
+                                    })
+                                    ->columnSpan(1),
+
+                                TextInput::make('available_seats')
+                                    ->label(__('Available Seats'))
                                     ->required()
                                     ->numeric()
                                     ->minValue(0)
-                                    ->prefix('$')
+                                    ->helperText(__('Number of seats currently available.'))
                                     ->columnSpan(1),
+
+                                // Prices nested within each inventory
+                                Repeater::make('prices')
+                                    ->relationship('prices')
+                                    ->schema([
+                                        Select::make('type')
+                                            ->label(__('Price Type'))
+                                            ->options([
+                                                'adult' => __('Adult'),
+                                                'child' => __('Child'),
+                                                'infant' => __('Infant'),
+                                                'senior' => __('Senior'),
+                                            ])
+                                            ->required()
+                                            ->distinct()
+                                            ->columnSpan(1),
+
+                                        TextInput::make('price')
+                                            ->label(__('Price'))
+                                            ->required()
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->prefix('$')
+                                            ->columnSpan(1),
+                                    ])
+                                    ->columns(2)
+                                    ->defaultItems(1)
+                                    ->addActionLabel(__('Add Price Type'))
+                                    ->reorderable(false)
+                                    ->collapsible()
+                                    ->itemLabel(
+                                        fn(array $state): ?string =>
+                                        isset($state['type']) && isset($state['price'])
+                                        ? __(ucfirst($state['type'])) . ': $' . number_format((float) $state['price'], 2)
+                                        : null
+                                    )
+                                    ->columnSpanFull(),
                             ])
                             ->columns(2)
                             ->defaultItems(1)
-                            ->addActionLabel(__('Add Price Type'))
+                            ->addActionLabel(__('Add Inventory'))
                             ->reorderable(false)
                             ->collapsible()
                             ->itemLabel(
                                 fn(array $state): ?string =>
-                                isset($state['type']) && isset($state['price'])
-                                ? __(ucfirst($state['type'])) . ': $' . number_format((float) $state['price'], 2)
+                                isset($state['start_date']) && isset($state['end_date'])
+                                ? date('M d, Y H:i', strtotime($state['start_date'])) . ' - ' . date('M d, Y H:i', strtotime($state['end_date']))
                                 : null
                             )
                             ->columnSpanFull(),
                     ])
-                    ->description(__('Define prices for different passenger types.'))
+                    ->description(__('Manage trip schedules, availability, and pricing for different dates.'))
                     ->collapsible()
                     ->collapsed(false),
 

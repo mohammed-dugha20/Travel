@@ -568,7 +568,7 @@ class OnsiteBooking extends Page implements HasForms
                 ->send();
 
             // Redirect to bookings list
-            $this->redirect(route('filament.office.resources.booking.index'));
+            $this->redirect(route('filament.office.resources.bookings.index'));
 
         } catch (\Exception $e) {
             Notification::make()

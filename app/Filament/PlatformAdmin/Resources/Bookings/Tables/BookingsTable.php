@@ -8,9 +8,13 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Filament\Notifications\Notification;
 
 class BookingsTable
 {
@@ -95,6 +99,38 @@ class BookingsTable
                     ->default('N/A')
                     ->toggleable(isToggledHiddenByDefault: true),
 
+                TextColumn::make('transaction_id')
+                    ->label(__('Transaction ID'))
+                    ->searchable()
+                    ->icon('heroicon-o-hashtag')
+                    ->copyable()
+                    ->copyMessage(__('Transaction ID copied'))
+                    ->default('N/A')
+                    ->toggleable(),
+
+                ImageColumn::make('payment_proof_path')
+                    ->label(__('Payment Proof'))
+                    ->disk('public')
+                    ->height(40)
+                    ->width(60)
+                    ->defaultImageUrl(url('/images/no-image.png'))
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                TextColumn::make('payment_verified_at')
+                    ->label(__('Payment Status'))
+                    ->badge()
+                    ->formatStateUsing(fn($state) => $state ? __('Verified') : __('Unverified'))
+                    ->color(fn($state): string => $state ? 'success' : 'warning')
+                    ->icon(fn($state): string => $state ? 'heroicon-o-check-circle' : 'heroicon-o-clock')
+                    ->sortable()
+                    ->toggleable(),
+
+                TextColumn::make('paymentVerifiedBy.name')
+                    ->label(__('Verified By'))
+                    ->icon('heroicon-o-user-circle')
+                    ->default('N/A')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('created_at')
                     ->label(__('Created'))
                     ->dateTime()
@@ -125,14 +161,75 @@ class BookingsTable
                     ->relationship('tripInventory.trip', 'title')
                     ->searchable()
                     ->preload(),
+
+                TernaryFilter::make('payment_verified_at')
+                    ->label(__('Payment Status'))
+                    ->placeholder(__('All'))
+                    ->trueLabel(__('Verified'))
+                    ->falseLabel(__('Unverified'))
+                    ->queries(
+                        true: fn($query) => $query->whereNotNull('payment_verified_at'),
+                        false: fn($query) => $query->whereNull('payment_verified_at'),
+                    ),
             ])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                Action::make('verifyPayment')
+                    ->label(__('Verify Payment'))
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->modalHeading(__('Verify Payment'))
+                    ->modalDescription(__('Are you sure you want to mark this payment as verified?'))
+                    ->modalSubmitActionLabel(__('Yes, Verify'))
+                    ->hidden(fn($record) => $record->payment_verified_at !== null)
+                    ->action(function ($record) {
+                        $record->update([
+                            'payment_verified_at' => now(),
+                            'payment_verified_by' => auth()->id(),
+                            'status_id' => 3
+                        ]);
+
+                        Notification::make()
+                            ->success()
+                            ->title(__('Payment Verified'))
+                            ->body(__('Payment for booking #:id has been verified.', ['id' => $record->id]))
+                            ->send();
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
+                    \Filament\Actions\BulkAction::make('verifyPayments')
+                        ->label(__('Verify Payments'))
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->modalHeading(__('Verify Selected Payments'))
+                        ->modalDescription(__('Are you sure you want to mark the selected bookings as payment verified?'))
+                        ->modalSubmitActionLabel(__('Yes, Verify All'))
+                        ->action(function ($records) {
+                            $count = 0;
+                            foreach ($records as $record) {
+                                if ($record->payment_verified_at === null) {
+                                    $record->update([
+                                        'payment_verified_at' => now(),
+                                        'payment_verified_by' => auth()->id(),
+                                        'status_id' => 3
+
+                                    ]);
+                                    $count++;
+                                }
+                            }
+
+                            Notification::make()
+                                ->success()
+                                ->title(__('Payments Verified'))
+                                ->body(__(':count payment(s) have been verified.', ['count' => $count]))
+                                ->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
                 ]),
             ])
             ->defaultSort('created_at', 'desc')

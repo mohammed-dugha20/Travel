@@ -10,6 +10,8 @@ use Filament\Forms\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Schemas\Schema;
 
 class BookingForm
@@ -142,6 +144,45 @@ class BookingForm
                             ->columnSpanFull(),
                     ])
                     ->columns(2),
+
+                \Filament\Schemas\Components\Section::make(__('Payment Information'))
+                    ->schema([
+                        TextInput::make('transaction_id')
+                            ->label(__('Transaction ID'))
+                            ->maxLength(255)
+                            ->helperText(__('Payment transaction reference number or ID'))
+                            ->columnSpan(1),
+
+                        FileUpload::make('payment_proof_path')
+                            ->label(__('Payment Proof'))
+                            ->disk('public')
+                            ->directory('payment-proofs')
+                            ->image()
+                            ->imageEditor()
+                            ->imagePreviewHeight('250')
+                            ->maxSize(5120) // 5MB
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/jpg', 'image/webp'])
+                            ->helperText(__('Upload payment screenshot or proof (max 5MB). Supported formats: JPG, PNG, WEBP'))
+                            ->columnSpan(1),
+
+                        DateTimePicker::make('payment_verified_at')
+                            ->label(__('Payment Verified At'))
+                            ->disabled()
+                            ->dehydrated()
+                            ->displayFormat('M d, Y H:i')
+                            ->helperText(__('Automatically set when admin verifies payment'))
+                            ->columnSpan(1),
+
+                        Select::make('payment_verified_by')
+                            ->label(__('Payment Verified By'))
+                            ->relationship('paymentVerifiedBy', 'name')
+                            ->disabled()
+                            ->dehydrated()
+                            ->helperText(__('Admin who verified the payment'))
+                            ->columnSpan(1),
+                    ])
+                    ->columns(2)
+                    ->collapsible(),
             ]);
     }
 }

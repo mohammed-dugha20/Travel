@@ -122,6 +122,14 @@ class Booking extends Model
     }
 
     /**
+     * Get the user who verified the payment.
+     */
+    public function paymentVerifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'payment_verified_by');
+    }
+
+    /**
      * Get the booking seats for the booking.
      */
     public function bookingSeats(): HasMany

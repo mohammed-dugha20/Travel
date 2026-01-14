@@ -21,16 +21,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Register observers
         Booking::observe(BookingObserver::class);
+        \App\Models\Office::observe(\App\Observers\OfficeObserver::class);
 
         LanguageSwitch::configureUsing(function (LanguageSwitch $switch) {
             $switch
                 ->locales(['ar', 'en', 'km'])
                 ->labels([
-                    'ar' => 'Arabic',
-                    'en' => 'English',
-                    'km' => 'Cambodia',
-                ]);
+                        'ar' => 'Arabic',
+                        'en' => 'English',
+                        'km' => 'Cambodia',
+                    ]);
         });
     }
 }

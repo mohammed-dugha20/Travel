@@ -133,7 +133,7 @@
                             class="font-semibold text-brand-600 hover:text-brand-700 transition">{{ __('Join as Office') }}</a>
                     </div>
 
-                    <a href="#contact"
+                    <a href="/home"
                         class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-2.5 rounded-full shadow-lg hover:shadow-brand-500/30 transition-all transform hover:-translate-y-0.5">{{ __('Get Started') }}</a>
                 </div>
             </div>

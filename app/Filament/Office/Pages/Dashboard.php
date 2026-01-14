@@ -7,6 +7,7 @@ namespace App\Filament\Office\Pages;
 use App\Filament\Office\Widgets\OfficeRecentBookingsWidget;
 use App\Filament\Office\Widgets\OfficeRevenueChartWidget;
 use App\Filament\Office\Widgets\OfficeStatsOverviewWidget;
+use App\Filament\Office\Widgets\OfficePaymentStatsWidget;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Support\Icons\Heroicon;
 use BackedEnum;
@@ -31,6 +32,7 @@ class Dashboard extends BaseDashboard
     {
         return [
             OfficeStatsOverviewWidget::class,
+            OfficePaymentStatsWidget::class,
             OfficeRevenueChartWidget::class,
             OfficeRecentBookingsWidget::class,
         ];
